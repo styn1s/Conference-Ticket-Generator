@@ -204,6 +204,14 @@ body {
   cursor: pointer;
 }
 
+.has-error {
+  margin: 0.75rem 0 0;
+}
+
+.no-error {
+  margin: 0.625rem 0 1.25rem;
+}
+
 .success {
   position: absolute;
   top: 15%;

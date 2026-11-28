@@ -4,27 +4,17 @@ if (typeof Temporal === "undefined") {
 }
 
 const MAX_SIZE = 5000 * 1024;
-const TICKET_NUM_SIZE = 6;
+const TICKET_NUM_SIZE = 5;
 const START_DATE = Temporal.PlainDate.from("2026-12-01");
 const END_DATE = Temporal.PlainDate.from("2027-12-31");
-const MARGIN = {
-  add: "10px 0 20px",
-  remove: "12px 0 0",
-};
+const GITHUB_LENGTH = 40;
 
 const body = document.getElementById("body");
 const mainSection = document.getElementById("main");
 const heroSection = document.getElementById("hero");
 const success = document.getElementById("success");
-
-const fullname = document.getElementById("fullname");
 const fullnameHint = document.getElementById("fullname-hint");
-const fullnameHintIco = document.getElementById("fullname-hint-ico");
-
-const github = document.getElementById("github");
 const githubHint = document.getElementById("github-hint");
-const githubHintIco = document.getElementById("github-hint-ico");
-
 const firstName = document.getElementById("firstname");
 const lastName = document.getElementById("lastname");
 const ticketAvatar = document.getElementById("ticket-avatar");
@@ -38,12 +28,10 @@ const dropzone = document.getElementById("dropzone");
 const avatarWrapper = document.getElementById("avatar-wrapper");
 const fileInput = document.getElementById("avatar-input");
 const fileHint = document.getElementById("file-hint");
-const fileHintIco = document.getElementById("file-hint-ico");
 const nameInput = document.getElementById("fullname");
 const githubInput = document.getElementById("github");
 const emailInput = document.getElementById("email");
 const emailHint = document.getElementById("email-hint");
-const emailHintIco = document.getElementById("email-hint-ico");
 const avatarIcon = document.getElementById("avatar-icon");
 const btnsWrapper = document.getElementById("btnsWrapper");
 const removeBtn = document.getElementById("remove-btn");
@@ -85,7 +73,7 @@ dropzone.addEventListener("dragover", function (e) {
 
 dropzone.addEventListener("drop", function (e) {
   e.preventDefault();
-  
+
   if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
     const dt = new DataTransfer();
 
@@ -95,7 +83,7 @@ dropzone.addEventListener("drop", function (e) {
 
     fileInput.files = dt.files;
 
-    fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+    fileInput.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   uploadAvatar();
@@ -164,7 +152,12 @@ function hideError(hint) {
 }
 
 function showTicket() {
-  let splitedName = getFilteredName(nameInput);
+  const splitedName = getFilteredName(nameInput);
+
+  if (splitedName.length !== 2) {
+    showError(fullnameHint, "Fullname must consists of 2 words");
+    return;
+  }
 
   ticketDate.innerText = getRandomDate(START_DATE, END_DATE);
   ticketAvatar.src = currentAvatarURL;
@@ -228,9 +221,9 @@ function checkEmail(email) {
 
   if (!emailPattern.test(email.value)) {
     errorMsg = "Please enter a valid email.";
-    email.style.margin = MARGIN.remove;
+    email.classList.add("has-error");
   } else {
-    email.style.margin = MARGIN.add;
+    email.classList.remove("has-error");;
     hideError(emailHint);
   }
 
@@ -243,35 +236,40 @@ function checkName(fullname) {
 
   if (!fullname.value) {
     errorMsg = "Please enter your fullname.";
-    fullname.style.margin = MARGIN.remove;
-  } else if (
-    filteredName.length === 1 ||
-    filteredName.length > 2
-  ) {
+    fullname.classList.add("has-error");
+  } else if (filteredName.length === 1 || filteredName.length > 2) {
     errorMsg = "Fullname must consist of 2 words";
-    fullname.style.margin = MARGIN.remove;
+    fullname.classList.add("has-error");
   } else {
-    fullname.style.margin = MARGIN.add;
+    fullname.classList.remove("has-error");
     hideError(fullnameHint);
   }
-  console.log(filteredName);
+  
   return errorMsg;
 }
 
 function checkGithub(nickname) {
   let errorMsg = "";
+  const pattern = /^@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$/;
 
   if (!nickname.value) {
-    errorMsg = "Please enter your nickname.";
-    nickname.style.margin = MARGIN.remove;
+    errorMsg = "Please enter your nickname";
+    nickname.classList.add("has-error");
   } else if (nickname.value.split(" ").length > 1) {
     errorMsg = "Nickname must consist of 1 word";
-    nickname.style.margin = MARGIN.remove;
+    nickname.classList.add("has-error");
   } else if (!nickname.value.startsWith("@")) {
     errorMsg = "Nickname must starting with '@'";
-    nickname.style.margin = MARGIN.remove;
+    nickname.classList.add("has-error");
+  } else if (!pattern.test(nickname.value)) {
+    errorMsg =
+      "Nickname should contain only alphabet letters (A-Z, a-z), numbers(0-9) and -(in the middle)";
+    nickname.classList.add("has-error");
+  } else if (nickname.value.length > GITHUB_LENGTH) {
+    errorMsg = "Nickname must not exceed 39 characters";
+    nickname.classList.add("has-error");
   } else {
-    nickname.style.margin = MARGIN.add;
+    nickname.classList.remove("has-error");;
     hideError(githubHint);
   }
 
