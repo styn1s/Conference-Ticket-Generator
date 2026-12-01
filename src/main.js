@@ -134,6 +134,7 @@ function removeAvatar() {
   avatarIcon.style.display = "block";
   dropzoneText.style.display = "block";
   fileInput.value = "";
+  hideError(fileHint);
 }
 
 function showError(hint, msg) {
