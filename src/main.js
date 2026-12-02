@@ -38,7 +38,13 @@ const removeBtn = document.getElementById("remove-btn");
 const changeBtn = document.getElementById("change-btn");
 const dropzoneText = document.getElementById("dropzone-text");
 
-const ORIGINAL_HTML = fileHint.innerHTML;
+const HINTS = {
+  file: fileHint,
+  fullname: fullnameHint,
+  email: emailHint,
+  github: githubHint,
+};
+const DEFAULT_HINT = HINTS.file.innerHTML;
 let currentAvatarURL = null;
 
 fileInput.addEventListener("change", uploadAvatar);
@@ -51,6 +57,7 @@ form.addEventListener("submit", (e) => {
   const githubError = checkGithub(githubInput);
 
   if (!emailError && !fileError && !nameError && !githubError) {
+    clearAllErrors();
     showTicket();
   }
   if (fileError) {
@@ -99,6 +106,14 @@ changeBtn.addEventListener("click", (e) => {
   fileInput.click();
 });
 
+window.addEventListener("popstate", (e) => {
+  if (e.state?.view === "ticket") {
+    hideForm();
+  } else {
+    showForm();
+  }
+})
+
 function uploadAvatar() {
   const file = fileInput.files[0];
   const errorMsg = checkFile(file);
@@ -145,11 +160,15 @@ function showError(hint, msg) {
 
 function hideError(hint) {
   if (hint === fileHint) {
-    hint.innerHTML = ORIGINAL_HTML;
+    hint.innerHTML = DEFAULT_HINT;
     hint.classList.remove("error");
     return;
   }
   hint.style.display = "none";
+}
+
+function clearAllErrors() {
+  Object.values(HINTS).forEach(hideError);
 }
 
 function showTicket() {
@@ -169,6 +188,19 @@ function showTicket() {
   ticketEmail.innerText = emailInput.value;
   ticketNum.innerText = getTicketNum();
 
+  hideForm();
+
+  history.pushState({ view: "ticket"}, "");
+}
+
+function showForm() {
+  mainSection.style.visibility = "visible";
+  heroSection.style.visibility = "visible";
+  success.style.visibility = "hidden";
+  body.classList.remove("positioned-bg");
+}
+
+function hideForm() {
   mainSection.style.visibility = "hidden";
   heroSection.style.visibility = "hidden";
   success.style.visibility = "visible";
