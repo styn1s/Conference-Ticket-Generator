@@ -8,6 +8,22 @@ const TICKET_NUM_SIZE = 5;
 const START_DATE = Temporal.PlainDate.from("2026-12-01");
 const END_DATE = Temporal.PlainDate.from("2027-12-31");
 const GITHUB_LENGTH = 40;
+const ERRORS = {
+  file: [
+    "Please upload your photo (JPG or PNG, max size: 5MB)",
+    "File too large. Please upload a photo under 5MB.",
+    "Choose JPG or PNG file (max size: 5MB).",
+  ],
+  name: ["Please enter your fullname", "Fullname must consists of 2 words"],
+  email: "Please enter a valid email",
+  github: [
+    "Please enter your nickname",
+    "Nickname must consist of 1 word",
+    "Nickname must starting with '@'",
+    "Nickname can contain only alphabet letters (A-Z, a-z), numbers(0-9) and -(in the middle)",
+    "Nickname must not exceed 39 characters",
+  ],
+};
 
 const body = document.getElementById("body");
 const mainSection = document.getElementById("main");
@@ -112,7 +128,7 @@ window.addEventListener("popstate", (e) => {
   } else {
     showForm();
   }
-})
+});
 
 function uploadAvatar() {
   const file = fileInput.files[0];
@@ -173,12 +189,6 @@ function clearAllErrors() {
 
 function showTicket() {
   const splitedName = getFilteredName(nameInput);
-
-  if (splitedName.length !== 2) {
-    showError(fullnameHint, "Fullname must consists of 2 words");
-    return;
-  }
-
   ticketDate.innerText = getRandomDate(START_DATE, END_DATE);
   ticketAvatar.src = currentAvatarURL;
   ticketFullName.innerText = nameInput.value;
@@ -189,8 +199,7 @@ function showTicket() {
   ticketNum.innerText = getTicketNum();
 
   hideForm();
-
-  history.pushState({ view: "ticket"}, "");
+  history.pushState({ view: "ticket" }, "");
 }
 
 function showForm() {
@@ -236,12 +245,12 @@ function checkFile(file) {
   let errorMsg = "";
 
   if (!file) {
-    errorMsg = "Please upload your photo (JPG or PNG, max size: 5MB).";
+    errorMsg = ERRORS.file[0];
   } else if (file.size > MAX_SIZE) {
-    errorMsg = "File too large. Please upload a photo under 5MB.";
+    errorMsg = ERRORS.file[1];
     fileInput.value = "";
   } else if (!["image/jpeg", "image/png"].includes(file.type)) {
-    errorMsg = "Choose JPG or PNG file (max size: 5MB).";
+    errorMsg = ERRORS.file[2];
     fileInput.value = "";
   }
 
@@ -253,10 +262,10 @@ function checkEmail(email) {
   const emailPattern = /^[a-z0-9.+_%-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i;
 
   if (!emailPattern.test(email.value)) {
-    errorMsg = "Please enter a valid email.";
+    errorMsg = ERRORS.email;
     email.classList.add("has-error");
   } else {
-    email.classList.remove("has-error");;
+    email.classList.remove("has-error");
     hideError(emailHint);
   }
 
@@ -268,16 +277,16 @@ function checkName(fullname) {
   let filteredName = getFilteredName(fullname);
 
   if (!fullname.value) {
-    errorMsg = "Please enter your fullname.";
+    errorMsg = ERRORS.name[0];
     fullname.classList.add("has-error");
-  } else if (filteredName.length === 1 || filteredName.length > 2) {
-    errorMsg = "Fullname must consist of 2 words";
+  } else if (filteredName.length !== 2) {
+    errorMsg = ERRORS.name[1];
     fullname.classList.add("has-error");
   } else {
     fullname.classList.remove("has-error");
     hideError(fullnameHint);
   }
-  
+
   return errorMsg;
 }
 
@@ -286,23 +295,22 @@ function checkGithub(nickname) {
   const pattern = /^@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$/;
 
   if (!nickname.value) {
-    errorMsg = "Please enter your nickname";
+    errorMsg = ERRORS.github[0];
     nickname.classList.add("has-error");
   } else if (nickname.value.split(" ").length > 1) {
-    errorMsg = "Nickname must consist of 1 word";
+    errorMsg = ERRORS.github[1];
     nickname.classList.add("has-error");
   } else if (!nickname.value.startsWith("@")) {
-    errorMsg = "Nickname must starting with '@'";
+    errorMsg = ERRORS.github[2];
     nickname.classList.add("has-error");
   } else if (!pattern.test(nickname.value)) {
-    errorMsg =
-      "Nickname should contain only alphabet letters (A-Z, a-z), numbers(0-9) and -(in the middle)";
+    errorMsg = ERRORS.github[3];
     nickname.classList.add("has-error");
   } else if (nickname.value.length > GITHUB_LENGTH) {
-    errorMsg = "Nickname must not exceed 39 characters";
+    errorMsg = ERRORS.github[4];
     nickname.classList.add("has-error");
   } else {
-    nickname.classList.remove("has-error");;
+    nickname.classList.remove("has-error");
     hideError(githubHint);
   }
 

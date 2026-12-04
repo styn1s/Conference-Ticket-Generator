@@ -206,6 +206,7 @@ body {
 
 .has-error {
   margin: 0.75rem 0 0;
+  border-color: hsl(7, 88%, 67%);
 }
 
 .no-error {
