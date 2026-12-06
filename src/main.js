@@ -1,20 +1,26 @@
-if (typeof Temporal === "undefined") {
-  const module = await import("temporal-polyfill");
-  globalThis.Temporal = module.Temporal;
+try {
+  if (typeof Temporal === "undefined") {
+    const module = await import("temporal-polyfill");
+    globalThis.Temporal = module.Temporal;
+  }
+} catch (error) {
+  alert("Не удалось загрузить зависимость: " + error.message);
+  throw error;
 }
 
 const MAX_SIZE = 5000 * 1024;
+const MEMBERS_COUNT = 10001;
 const TICKET_NUM_SIZE = 5;
 const START_DATE = Temporal.PlainDate.from("2026-12-01");
 const END_DATE = Temporal.PlainDate.from("2027-12-31");
-const GITHUB_LENGTH = 40;
+const GITHUB_LENGTH = 39;
 const ERRORS = {
   file: [
     "Please upload your photo (JPG or PNG, max size: 5MB)",
     "File too large. Please upload a photo under 5MB.",
     "Choose JPG or PNG file (max size: 5MB).",
   ],
-  name: ["Please enter your fullname", "Fullname must consists of 2 words"],
+  name: ["Please enter your fullname", "Fullname must consist of 2 words"],
   email: "Please enter a valid email",
   github: [
     "Please enter your nickname",
@@ -60,6 +66,12 @@ const HINTS = {
   email: emailHint,
   github: githubHint,
 };
+const FIELDS = {
+  file: fileInput,
+  fullname: nameInput,
+  email: emailInput,
+  github: githubInput,
+};
 const DEFAULT_HINT = HINTS.file.innerHTML;
 let currentAvatarURL = null;
 
@@ -69,12 +81,12 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   const emailError = checkEmail(emailInput);
   const fileError = checkFile(fileInput.files[0]);
-  const nameError = checkName(nameInput);
+  const { nameError, filteredName } = checkName(nameInput);
   const githubError = checkGithub(githubInput);
 
   if (!emailError && !fileError && !nameError && !githubError) {
     clearAllErrors();
-    showTicket();
+    showTicket(filteredName);
   }
   if (fileError) {
     showError(fileHint, fileError);
@@ -108,8 +120,6 @@ dropzone.addEventListener("drop", function (e) {
 
     fileInput.dispatchEvent(new Event("change", { bubbles: true }));
   }
-
-  uploadAvatar();
 });
 
 removeBtn.addEventListener("click", (e) => {
@@ -135,6 +145,10 @@ function uploadAvatar() {
   const errorMsg = checkFile(file);
 
   if (errorMsg) {
+    if (file) {
+      removeAvatar();
+    }
+    setFieldError(fileInput, true);
     showError(fileHint, errorMsg);
     return;
   }
@@ -147,6 +161,7 @@ function uploadAvatar() {
   avatarWrapper.style.backgroundImage = `url(${currentAvatarURL})`;
   avatarIcon.style.display = "none";
   hideError(fileHint);
+  setFieldError(fileInput, false);
   showBtns();
 }
 
@@ -184,17 +199,21 @@ function hideError(hint) {
 }
 
 function clearAllErrors() {
-  Object.values(HINTS).forEach(hideError);
+  Object.entries(HINTS).forEach(([key, hint]) => {
+    hideError(hint);
+    const field = FIELDS[key];
+    field?.classList.remove("has-error");
+    field?.setAttribute("aria-invalid", false);
+  });
 }
 
-function showTicket() {
-  const splitedName = getFilteredName(nameInput);
+function showTicket(filteredName) {
   ticketDate.innerText = getRandomDate(START_DATE, END_DATE);
-  ticketAvatar.src = currentAvatarURL;
+  ticketAvatar.src = currentAvatarURL ?? "";
   ticketFullName.innerText = nameInput.value;
   ticketGithub.innerText = githubInput.value;
-  firstName.innerText = splitedName[0];
-  lastName.innerText = splitedName[1];
+  firstName.innerText = filteredName[0];
+  lastName.innerText = filteredName[1] ?? "";
   ticketEmail.innerText = emailInput.value;
   ticketNum.innerText = getTicketNum();
 
@@ -225,7 +244,7 @@ function getFilteredName(name) {
 }
 
 function getTicketNum() {
-  let ticketNum = Math.floor(Math.random() * 10000).toString();
+  let ticketNum = Math.floor(Math.random() * MEMBERS_COUNT).toString();
   return "#" + ticketNum.padStart(TICKET_NUM_SIZE, "0");
 }
 
@@ -241,6 +260,11 @@ function getRandomDate(start, end) {
   });
 }
 
+function setFieldError(input, hasError) {
+  input.classList.toggle("has-error", hasError);
+  input.setAttribute("aria-invalid", hasError ? "true" : "false");
+}
+
 function checkFile(file) {
   let errorMsg = "";
 
@@ -248,10 +272,14 @@ function checkFile(file) {
     errorMsg = ERRORS.file[0];
   } else if (file.size > MAX_SIZE) {
     errorMsg = ERRORS.file[1];
-    fileInput.value = "";
+    // removeAvatar();
   } else if (!["image/jpeg", "image/png"].includes(file.type)) {
     errorMsg = ERRORS.file[2];
-    fileInput.value = "";
+    // removeAvatar();
+  }
+
+  if (errorMsg) {
+    setFieldError(fileInput, true);
   }
 
   return errorMsg;
@@ -263,9 +291,9 @@ function checkEmail(email) {
 
   if (!emailPattern.test(email.value)) {
     errorMsg = ERRORS.email;
-    email.classList.add("has-error");
+    setFieldError(email, true);
   } else {
-    email.classList.remove("has-error");
+    setFieldError(email, false);
     hideError(emailHint);
   }
 
@@ -273,21 +301,21 @@ function checkEmail(email) {
 }
 
 function checkName(fullname) {
-  let errorMsg = "";
+  let nameError = "";
   let filteredName = getFilteredName(fullname);
 
   if (!fullname.value) {
-    errorMsg = ERRORS.name[0];
-    fullname.classList.add("has-error");
+    nameError = ERRORS.name[0];
+    setFieldError(fullname, true);
   } else if (filteredName.length !== 2) {
-    errorMsg = ERRORS.name[1];
-    fullname.classList.add("has-error");
+    nameError = ERRORS.name[1];
+    setFieldError(fullname, true);
   } else {
-    fullname.classList.remove("has-error");
+    setFieldError(fullname, false);
     hideError(fullnameHint);
   }
 
-  return errorMsg;
+  return { nameError, filteredName };
 }
 
 function checkGithub(nickname) {
@@ -296,21 +324,21 @@ function checkGithub(nickname) {
 
   if (!nickname.value) {
     errorMsg = ERRORS.github[0];
-    nickname.classList.add("has-error");
-  } else if (nickname.value.split(" ").length > 1) {
+    setFieldError(nickname, true);
+  } else if (nickname.value.split(/\s+/).length > 1) {
     errorMsg = ERRORS.github[1];
-    nickname.classList.add("has-error");
+    setFieldError(nickname, true);
   } else if (!nickname.value.startsWith("@")) {
     errorMsg = ERRORS.github[2];
-    nickname.classList.add("has-error");
+    setFieldError(nickname, true);
   } else if (!pattern.test(nickname.value)) {
     errorMsg = ERRORS.github[3];
-    nickname.classList.add("has-error");
-  } else if (nickname.value.length > GITHUB_LENGTH) {
+    setFieldError(nickname, true);
+  } else if (nickname.value.length - 1 > GITHUB_LENGTH) {
     errorMsg = ERRORS.github[4];
-    nickname.classList.add("has-error");
+    setFieldError(nickname, true);
   } else {
-    nickname.classList.remove("has-error");
+    setFieldError(nickname, false);
     hideError(githubHint);
   }
 

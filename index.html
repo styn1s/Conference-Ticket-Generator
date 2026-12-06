@@ -37,7 +37,7 @@
         method="post"
         novalidate
       >
-        <label class="ticket-form__label" for="avatar">Upload avatar</label>
+        <label class="ticket-form__label" for="avatar" id="avatar-label">Upload avatar</label>
         <label class="dropzone" id="dropzone" for="avatar-input">
           <div class="dropzone__avatar-wrapper" id="avatar-wrapper">
             <img
@@ -53,6 +53,7 @@
             name="avatar"
             id="avatar-input"
             accept="image/*"
+            aria-describedby="avatar-label file-hint"
           />
           <div class="dropzone__btns-wrapper" id="btnsWrapper">
             <button class="dropzone__btn" id="remove-btn">Remove image</button>
@@ -62,43 +63,46 @@
             Drag and drop or click to upload
           </p>
         </label>
-        <p class="ticket-form__hint" id="file-hint">
+        <p class="ticket-form__hint" id="file-hint" role="alert">
           <span class="ticket-form__hint-ico" id="file-hint-ico"></span>Upload
           your photo (JPG or PNG, max size: 5MB).
         </p>
 
-        <label class="ticket-form__label" for="fullname">Full Name</label>
+        <label class="ticket-form__label" for="fullname" id="fullname-label">Full Name</label>
         <input
           class="ticket-form__input"
           type="text"
           name="fullname"
           id="fullname"
+          aria-describedby="fullname-label fullname-hint"
         />
-        <p class="ticket-form__hint" id="fullname-hint">
+        <p class="ticket-form__hint" id="fullname-hint" role="alert">
           <span class="ticket-form__hint-ico" id="fullname-hint-ico"></span>
         </p>
 
-        <label class="ticket-form__label" for="email">Email Address</label>
+        <label class="ticket-form__label" for="email" id="email-label">Email Address</label>
         <input
           class="ticket-form__input"
           type="email"
           name="email"
           id="email"
           placeholder="example@email.com"
+          aria-describedby="email-label email-hint"
         />
-        <p class="ticket-form__hint" id="email-hint">
+        <p class="ticket-form__hint" id="email-hint" role="alert">
           <span class="ticket-form__hint-ico" id="email-hint-ico"></span>
         </p>
 
-        <label class="ticket-from__label" for="github">GitHub Username</label>
+        <label class="ticket-from__label" for="github" id="github-label">GitHub Username</label>
         <input
           class="ticket-form__input"
           type="text"
           name="github"
           id="github"
           placeholder="@yourusername"
+          aria-describedby="github-label github-hint"
         />
-        <p class="ticket-form__hint" id="github-hint">
+        <p class="ticket-form__hint" id="github-hint" role="alert">
           <span class="ticket-form__hint-ico" id="github-hint-ico"></span>
         </p>
 
